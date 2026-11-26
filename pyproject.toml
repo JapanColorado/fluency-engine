@@ -1,0 +1,52 @@
+[project]
+name = "fluency-engine"
+version = "0.1.0"
+description = "Personal, evidence-based Japanese acquisition engine: knowledge model, coverage-calibrated generated input, FSRS reviews in fresh contexts."
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.14.0",
+    "fastapi>=0.165.0",
+    "fsrs>=6.3.3",
+    "httpx>=0.29.0",
+    "lxml>=6.1.3",
+    "pydantic>=2.14.4",
+    "sudachidict-core>=20261015",
+    "sudachipy>=0.7.0",
+    "typer>=0.29.3",
+    "uvicorn[standard]>=0.54.0",
+    "zstandard>=0.25.0",
+]
+
+[project.optional-dependencies]
+data = [
+    "pyarrow>=26.0.1",
+]
+
+[project.scripts]
+fe = "fluency_engine.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:sudachipy"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/fluency_engine/cli.py" = ["B008"]  # typer.Option defaults are the Typer idiom

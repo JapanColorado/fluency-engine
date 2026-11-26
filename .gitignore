@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Runtime data (learner state, downloads, generated audio). Back up var/learner.sqlite.
+var/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Frontend
+web/node_modules/
+web/dist/
+
+# Local config
+fluency.toml
+.env
