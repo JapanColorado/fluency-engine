@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<JMdict>
+<entry>
+<ent_seq>1</ent_seq>
+<k_ele><keb>経済</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>けいざい</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>economy</gloss><gloss>economics</gloss></sense>
+</entry>
+<entry>
+<ent_seq>2</ent_seq>
+<k_ele><keb>政策</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>せいさく</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>policy</gloss></sense>
+</entry>
+<entry>
+<ent_seq>3</ent_seq>
+<k_ele><keb>当選</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>とうせん</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>being elected</gloss><gloss>winning a prize</gloss></sense>
+</entry>
+<entry>
+<ent_seq>4</ent_seq>
+<k_ele><keb>誘惑</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>ゆうわく</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>temptation</gloss></sense>
+</entry>
+<entry>
+<ent_seq>5</ent_seq>
+<k_ele><keb>世帯</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>せたい</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>household</gloss></sense>
+</entry>
+<entry>
+<ent_seq>6</ent_seq>
+<k_ele><keb>食べる</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>たべる</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>Ichidan verb</pos><gloss>to eat</gloss></sense>
+</entry>
+<entry>
+<ent_seq>7</ent_seq>
+<k_ele><keb>分かる</keb><ke_pri>ichi1</ke_pri></k_ele>
+<k_ele><keb>解る</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>わかる</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>Godan verb with 'ru' ending</pos><gloss>to understand</gloss></sense>
+</entry>
+<entry>
+<ent_seq>8</ent_seq>
+<k_ele><keb>方</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>ほう</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>direction</gloss><gloss>side</gloss></sense>
+</entry>
+<entry>
+<ent_seq>9</ent_seq>
+<k_ele><keb>方</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>かた</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>person</gloss></sense>
+</entry>
+<entry>
+<ent_seq>10</ent_seq>
+<k_ele><keb>先生</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>せんせい</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>teacher</gloss></sense>
+</entry>
+<entry>
+<ent_seq>11</ent_seq>
+<r_ele><reb>ケーキ</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>cake</gloss></sense>
+</entry>
+<entry>
+<ent_seq>12</ent_seq>
+<r_ele><reb>に</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>particle</pos><gloss>at</gloss><gloss>in</gloss><gloss>to</gloss></sense>
+</entry>
+<entry>
+<ent_seq>13</ent_seq>
+<k_ele><keb>荷</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>に</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>load</gloss><gloss>baggage</gloss></sense>
+</entry>
+<entry>
+<ent_seq>14</ent_seq>
+<r_ele><reb>は</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>particle</pos><gloss>topic marker</gloss></sense>
+</entry>
+<entry>
+<ent_seq>15</ent_seq>
+<r_ele><reb>を</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>particle</pos><gloss>object marker</gloss></sense>
+</entry>
+<entry>
+<ent_seq>16</ent_seq>
+<r_ele><reb>が</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>particle</pos><gloss>subject marker</gloss></sense>
+</entry>
+<entry>
+<ent_seq>17</ent_seq>
+<r_ele><reb>です</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>copula</pos><gloss>be</gloss><gloss>is</gloss></sense>
+</entry>
+<entry>
+<ent_seq>18</ent_seq>
+<r_ele><reb>ます</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>auxiliary verb</pos><gloss>polite suffix</gloss></sense>
+</entry>
+<entry>
+<ent_seq>19</ent_seq>
+<k_ele><keb>猫</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>ねこ</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>cat</gloss></sense>
+</entry>
+<entry>
+<ent_seq>20</ent_seq>
+<k_ele><keb>犬</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>いぬ</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>dog</gloss></sense>
+</entry>
+<entry>
+<ent_seq>21</ent_seq>
+<k_ele><keb>好き</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>すき</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>adjectival nouns or quasi-adjectives (keiyodoshi)</pos><gloss>liked</gloss><gloss>fond of</gloss></sense>
+</entry>
+<entry>
+<ent_seq>22</ent_seq>
+<k_ele><keb>本</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>ほん</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>book</gloss></sense>
+</entry>
+<entry>
+<ent_seq>23</ent_seq>
+<k_ele><keb>読む</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>よむ</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>Godan verb with 'mu' ending</pos><gloss>to read</gloss></sense>
+</entry>
+<entry>
+<ent_seq>24</ent_seq>
+<k_ele><keb>学生</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>がくせい</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>student</gloss></sense>
+</entry>
+<entry>
+<ent_seq>25</ent_seq>
+<k_ele><keb>私</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>わたし</reb><re_pri>ichi1</re_pri></r_ele>
+<r_ele><reb>わたくし</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>pronoun</pos><gloss>I</gloss><gloss>me</gloss></sense>
+</entry>
+<entry>
+<ent_seq>26</ent_seq>
+<k_ele><keb>行く</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>いく</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>Godan verb - Iku/Yuku special class</pos><gloss>to go</gloss></sense>
+</entry>
+<entry>
+<ent_seq>27</ent_seq>
+<k_ele><keb>難解</keb></k_ele>
+<r_ele><reb>なんかい</reb></r_ele>
+<sense><pos>adjectival nouns or quasi-adjectives (keiyodoshi)</pos><gloss>difficult to understand</gloss></sense>
+</entry>
+<entry>
+<ent_seq>28</ent_seq>
+<k_ele><keb>抽象</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>ちゅうしょう</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>abstraction</gloss></sense>
+</entry>
+<entry>
+<ent_seq>29</ent_seq>
+<k_ele><keb>市場</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>しじょう</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>market</gloss></sense>
+</entry>
+<entry>
+<ent_seq>30</ent_seq>
+<k_ele><keb>失敗</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>しっぱい</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>failure</gloss></sense>
+</entry>
+<entry>
+<ent_seq>31</ent_seq>
+<k_ele><keb>議論</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>ぎろん</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>argument</gloss><gloss>discussion</gloss></sense>
+</entry>
+<entry>
+<ent_seq>32</ent_seq>
+<r_ele><reb>た</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>auxiliary verb</pos><gloss>did</gloss><gloss>past tense</gloss></sense>
+</entry>
+<entry>
+<ent_seq>33</ent_seq>
+<k_ele><keb>多</keb></k_ele>
+<r_ele><reb>た</reb></r_ele>
+<sense><pos>prefix</pos><gloss>multi-</gloss></sense>
+</entry>
+<entry>
+<ent_seq>34</ent_seq>
+<k_ele><keb>見る</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>みる</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>Ichidan verb</pos><gloss>to see</gloss></sense>
+</entry>
+<entry>
+<ent_seq>35</ent_seq>
+<k_ele><keb>今日</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>きょう</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>today</gloss></sense>
+</entry>
+<entry>
+<ent_seq>36</ent_seq>
+<k_ele><keb>天気</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>てんき</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>noun (common) (futsuumeishi)</pos><gloss>weather</gloss></sense>
+</entry>
+<entry>
+<ent_seq>37</ent_seq>
+<k_ele><keb>良い</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>よい</reb><re_pri>ichi1</re_pri></r_ele>
+<r_ele><reb>いい</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>adjective (keiyoushi)</pos><gloss>good</gloss></sense>
+</entry>
+</JMdict>

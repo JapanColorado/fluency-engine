@@ -1,0 +1,12 @@
+# ~/.config/systemd/user/fluency-nightly.timer
+# systemctl --user enable --now fluency-nightly.timer
+# (run `loginctl enable-linger $USER` once so user timers fire while you're logged out)
+[Unit]
+Description=Nightly Fluency Engine batch
+
+[Timer]
+OnCalendar=*-*-* 03:17
+Persistent=true
+
+[Install]
+WantedBy=timers.target

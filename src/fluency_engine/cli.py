@@ -43,10 +43,12 @@ def _app():
 def data_fetch(corpora: bool = typer.Option(False, help="Also fetch the ~2.8 GB of corpora needed "
                                             "only to rebuild the frequency list")):
     """Download JMdict (and optionally the frequency corpora)."""
-    from .lexicon.sources import CORPORA, SOURCES, download
+    from .lexicon.sources import CORPORA, JLPT, SOURCES, download
 
     cfg = _cfg()
     for _name, (url, fname) in SOURCES.items():
+        download(url, cfg.sources_dir / fname)
+    for _level, (url, fname) in JLPT.items():
         download(url, cfg.sources_dir / fname)
     if corpora:
         for _name, (url, fname) in CORPORA.items():
@@ -57,15 +59,16 @@ def data_fetch(corpora: bool = typer.Option(False, help="Also fetch the ~2.8 GB 
 def data_build():
     """Build lexicon.sqlite from JMdict + the bundled frequency list and pseudo-words."""
     from .lexicon.build import build_lexicon
-    from .lexicon.sources import SOURCES, resource_path
+    from .lexicon.sources import JLPT, SOURCES, resource_path
 
     cfg = _cfg()
     jm = cfg.sources_dir / SOURCES["jmdict"][1]
     if not jm.exists():
         typer.echo("JMdict missing; run `fe data fetch` first", err=True)
         raise typer.Exit(1)
+    jlpt = {lvl: cfg.sources_dir / fname for lvl, (_u, fname) in JLPT.items()}
     res = build_lexicon(cfg.lexicon_path, jm, resource_path("ja_lemma_freq.tsv.gz"),
-                        resource_path("ja_pseudowords.tsv.gz"))
+                        resource_path("ja_pseudowords.tsv.gz"), jlpt_files=jlpt)
     typer.echo(json.dumps(res))
 
 

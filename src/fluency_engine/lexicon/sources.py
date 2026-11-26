@@ -12,6 +12,15 @@ SOURCES = {
     "jmdict": ("http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz", "JMdict_e.gz"),
 }
 
+# JLPT vocabulary lists (Jonathan Waller's lists, CC BY, via the MIT-licensed
+# open-anki-jlpt-decks project). Used as a curriculum prior: learners know textbook
+# words (来月, 何枚) far better than their corpus frequency suggests.
+JLPT = {
+    level: (f"https://raw.githubusercontent.com/jamsinclair/open-anki-jlpt-decks/main/src/n{level}.csv",
+            f"jlpt_n{level}.csv")
+    for level in (5, 4, 3, 2, 1)
+}
+
 # Only needed to rebuild the committed frequency list (`fe data build-frequency`).
 CORPORA = {
     "subs": ("https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/mono/ja.txt.gz", "opensubtitles_ja.txt.gz"),

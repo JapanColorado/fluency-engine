@@ -1,0 +1,38 @@
+# Copy to ./fluency.toml or <data_dir>/fluency.toml and edit.
+# Every key is optional; defaults are shown.
+
+data_dir = "var"            # lexicon.sqlite, learner.sqlite (BACK THIS UP), audio/, sources/
+
+[llm]
+# "claude_cli"    – `claude -p` signed in with your own Claude plan (batch generation; personal use)
+# "anthropic_api" – Messages API with ANTHROPIC_API_KEY in the environment
+provider = "claude_cli"
+generate_model = "claude-sonnet-5-5"   # episodes, revisions, Echo contexts
+critique_model = "claude-opus-5-5"     # independent native-editor pass
+realtime_model = "claude-haiku-5-5"    # reserved for Cast calls (not built yet)
+claude_binary = "claude"
+timeout_s = 600
+effort = "medium"
+
+[tts]
+provider = "voicevox"                  # or "none" → the web app uses browser TTS
+voicevox_url = "http://127.0.0.1:50021"
+narrator_speaker = 13                  # list ids with `fe tts speakers`
+dialogue_speakers = [2, 13, 8, 3]
+speed_scale = 1.0
+
+[learner]
+interests = ["economics", "computer science", "rationalist-style argument and decision making"]
+genres = ["explainer", "fiction", "dialogue", "news"]
+coverage_min = 0.95                    # reject drafts below this expected coverage
+coverage_target = 0.97                 # keep revising (up to 2 rounds) until this
+targets_per_episode = 8
+episode_chars = 900                    # ≈ 3 minutes of audio
+new_cards_per_day = 15
+desired_retention = 0.9
+prior_discrimination = 1.5             # slope of P(know) vs ln(rank); to be fitted from your data
+
+[server]
+host = "0.0.0.0"
+port = 8765
+token = ""                             # set one if the port is reachable beyond Tailscale

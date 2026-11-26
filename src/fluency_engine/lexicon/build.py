@@ -45,9 +45,11 @@ CREATE TABLE lexeme (
     is_loan INTEGER NOT NULL,
     n_kanji INTEGER NOT NULL,
     jmdict_ids TEXT,
-    gloss_en TEXT
+    gloss_en TEXT,
+    parts TEXT  -- comma-joined keys of split-mode-A units, NULL if atomic
 );
 CREATE INDEX lexeme_rank ON lexeme(rank);
+CREATE TABLE jlpt_word (key TEXT PRIMARY KEY, level INTEGER NOT NULL);  -- 5 = N5 (easiest)
 CREATE INDEX lexeme_lemma ON lexeme(lemma);
 CREATE TABLE pseudoword (
     form TEXT PRIMARY KEY,
@@ -136,12 +138,35 @@ def gloss_summary(senses: list[dict], pos0: str | None = None, max_senses: int =
     return "; ".join(", ".join(s["gloss"][:max_glosses]) for s in senses[:max_senses])
 
 
+def load_jlpt(conn: sqlite3.Connection, jlpt_files: dict[int, Path], tok) -> int:
+    """Map JLPT list entries to lexeme keys (reading-aware); keep the easiest level per key."""
+    import csv
+
+    levels: dict[str, int] = {}
+    for level, path in jlpt_files.items():
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                expr = (row.get("expression") or "").split(";")[0].strip()
+                reading = kata_to_hira((row.get("reading") or "").split(";")[0].strip())
+                if not expr:
+                    continue
+                key = next((k for k in tok.dictionary_keys(expr) if k.split("|")[1] == reading), None)
+                key = key or tok.lemma_key(expr)
+                if key:
+                    levels[key] = max(levels.get(key, 0), level)
+    conn.executemany("INSERT OR REPLACE INTO jlpt_word VALUES (?, ?)", levels.items())
+    return len(levels)
+
+
 def build_lexicon(
     out_path: Path,
     jmdict_path: Path,
     freq_path: Path,
     pseudo_path: Path | None = None,
     progress=print,
+    jlpt_files: dict[int, Path] | None = None,
 ) -> dict:
     tmp = out_path.with_suffix(".building")
     if tmp.exists():
@@ -177,6 +202,9 @@ def build_lexicon(
     progress(f"  {n_entries} JMdict entries")
 
     progress("loading frequency list…")
+    from ..nlp.tokenizer import get_tokenizer
+
+    tok = get_tokenizer()
     freq_header, rows = read_frequency_tsv(freq_path)
     n_lex = 0
     with conn:
@@ -207,14 +235,15 @@ def build_lexicon(
                     len(kanji_in(lemma)),
                     ",".join(map(str, ids)) or None,
                     gloss,
+                    ",".join(tok.parts(lemma)) or None,
                 )
             )
             if len(batch) >= 5000:
-                conn.executemany("INSERT INTO lexeme VALUES (" + ",".join("?" * 15) + ")", batch)
+                conn.executemany("INSERT INTO lexeme VALUES (" + ",".join("?" * 16) + ")", batch)
                 n_lex += len(batch)
                 batch = []
         if batch:
-            conn.executemany("INSERT INTO lexeme VALUES (" + ",".join("?" * 15) + ")", batch)
+            conn.executemany("INSERT INTO lexeme VALUES (" + ",".join("?" * 16) + ")", batch)
             n_lex += len(batch)
     progress(f"  {n_lex} lexemes")
 
@@ -232,6 +261,12 @@ def build_lexicon(
                 n_pseudo += 1
     progress(f"  {n_pseudo} pseudo-words")
 
+    n_jlpt = 0
+    if jlpt_files:
+        with conn:
+            n_jlpt = load_jlpt(conn, jlpt_files, tok)
+        progress(f"  {n_jlpt} JLPT-listed words")
+
     with conn:
         for k, v in {
             "frequency_corpora": freq_header,
@@ -239,9 +274,10 @@ def build_lexicon(
             "n_lexemes": str(n_lex),
             "n_jmdict": str(n_entries),
             "n_pseudo": str(n_pseudo),
+            "n_jlpt": str(n_jlpt),
         }.items():
             conn.execute("INSERT INTO meta VALUES (?, ?)", (k, v))
     conn.execute("VACUUM")
     conn.close()
     tmp.replace(out_path)
-    return {"lexemes": n_lex, "jmdict_entries": n_entries, "pseudowords": n_pseudo}
+    return {"lexemes": n_lex, "jmdict_entries": n_entries, "pseudowords": n_pseudo, "jlpt_words": n_jlpt}

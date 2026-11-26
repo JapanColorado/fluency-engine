@@ -86,6 +86,12 @@ def candidate_pool(app, n: int = 40, *, seed: int | None = None, p_lo: float = 0
         st = model.items.get(r["key"])
         if st and st.status in ("known", "ignored"):
             continue
+        # Skip rare readings of common spellings (行く read ゆく): the tokenizer will usually
+        # read the generated text the common way, and the learner already knows the word.
+        sibling = lex._conn().execute(
+            "SELECT MIN(rank) FROM lexeme WHERE lemma = ? AND key != ?", (r["lemma"], r["key"])).fetchone()[0]
+        if sibling and sibling * 5 < r["rank"]:
+            continue
         p = model.p_known(r["key"])
         if not (p_lo <= p <= p_hi):
             continue

@@ -147,17 +147,25 @@ JSON structure; make only the requested changes and keep everything else as it w
 
 
 def revise_prompt(draft: dict, *, problem_words: list[dict], target_problems: list[str],
-                  editor_fixes: list[dict] | None = None, safe_rank: int) -> str:
+                  editor_fixes: list[dict] | None = None, safe_rank: int, n_targets: int = 8,
+                  keep_editor_fixes: bool = False) -> str:
     parts = [f"Here is the current draft as JSON:\n{json.dumps(draft, ensure_ascii=False)}\n"]
     if problem_words:
         words = "\n".join(
-            f"- {w['surface']}（dictionary form {w['lemma']}, used {w['count']}×）" for w in problem_words
+            f"- {w['surface']}（dictionary form {w['lemma']}, used {w['count']}×, "
+            f"learner knows it with probability ≈{w['p']:.0%}）" for w in problem_words
         )
         parts.append(
-            "These words are probably unknown to the learner and are not targets. Replace each with "
-            f"common words (within the ~{safe_rank:,} most frequent) or rephrase the sentence so it is "
-            f"not needed:\n{words}\n"
+            "The text is above the learner's vocabulary budget. These non-target words cost the most; "
+            f"replace them with natural, common words (within the ~{safe_rank:,} most frequent) or "
+            "rephrase so they are not needed. Do not replace a natural word with an awkward paraphrase: "
+            "if a word is essential to the topic and has no natural common substitute, keep it and add it "
+            f"to targets_used instead (at most 2 such additions, total targets at most {n_targets + 2}); it "
+            f"must then appear at least twice and get a definition.\n{words}\n"
         )
+    if keep_editor_fixes:
+        parts.append("A native editor already corrected this draft; keep their corrections and keep the "
+                     "Japanese natural while reducing the vocabulary load.\n")
     if target_problems:
         parts.append("Fix these target-word problems:\n" + "\n".join(f"- {p}" for p in target_problems) + "\n")
     if editor_fixes:

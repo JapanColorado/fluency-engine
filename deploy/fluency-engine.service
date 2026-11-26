@@ -1,0 +1,13 @@
+# ~/.config/systemd/user/fluency-engine.service
+# systemctl --user daemon-reload && systemctl --user enable --now fluency-engine
+[Unit]
+Description=Fluency Engine API + web app
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/fluency-engine
+ExecStart=%h/fluency-engine/.venv/bin/fe serve
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

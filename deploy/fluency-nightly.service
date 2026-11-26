@@ -1,0 +1,8 @@
+# ~/.config/systemd/user/fluency-nightly.service — run by fluency-nightly.timer
+[Unit]
+Description=Fluency Engine overnight batch (episodes + Echo contexts)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/fluency-engine
+ExecStart=%h/fluency-engine/.venv/bin/fe nightly --episodes 3 --echo-days 3

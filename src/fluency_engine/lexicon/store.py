@@ -31,6 +31,8 @@ class LexemeInfo:
     n_kanji: int
     jmdict_ids: tuple[int, ...]
     gloss_en: str | None
+    parts: tuple[str, ...] = ()
+    jlpt: int | None = None  # 5 = N5 (easiest) … 1 = N1
 
     def to_dict(self) -> dict:
         return {
@@ -41,6 +43,7 @@ class LexemeInfo:
             "rank": self.rank,
             "gloss_en": self.gloss_en,
             "proper": self.is_proper,
+            "jlpt": self.jlpt,
         }
 
 
@@ -71,6 +74,8 @@ class Lexicon:
         if info is not None:
             return info
         row = self._conn().execute("SELECT * FROM lexeme WHERE key = ?", (key,)).fetchone()
+        jl = self._conn().execute("SELECT level FROM jlpt_word WHERE key = ?", (key,)).fetchone()
+        jlpt = jl[0] if jl else None
         if row is not None:
             info = LexemeInfo(
                 key=key,
@@ -85,16 +90,22 @@ class Lexicon:
                 n_kanji=row["n_kanji"],
                 jmdict_ids=tuple(int(x) for x in (row["jmdict_ids"] or "").split(",") if x),
                 gloss_en=row["gloss_en"],
+                parts=tuple((row["parts"] or "").split(",")) if row["parts"] else (),
+                jlpt=jlpt,
             )
         else:
             lemma, reading, pos0 = parse_key(key)
             ids = tuple(match_entry_ids(self._conn(), lemma, reading, pos0))
             gloss = gloss_summary(self.senses(ids[0]), pos0) if ids else None
+            from ..nlp.tokenizer import get_tokenizer
+
             info = LexemeInfo(
                 key=key,
                 lemma=lemma,
                 reading=reading,
                 pos0=pos0,
+                parts=tuple(get_tokenizer().parts(lemma)),
+                jlpt=jlpt,
                 rank=None,
                 per_million=0.0,
                 is_proper=False,
@@ -109,6 +120,18 @@ class Lexicon:
                 self._cache.clear()
             self._cache[key] = info
         return info
+
+    def resolve_part(self, key: str) -> LexemeInfo:
+        """A compound part keyed in split mode A may carry a different POS than the mode-B
+        key in the frequency list (何: 名詞 vs 代名詞); fall back to the best-ranked lexeme
+        with the same lemma and reading."""
+        info = self.get(key)
+        if info.rank is not None:
+            return info
+        row = self._conn().execute(
+            "SELECT key FROM lexeme WHERE lemma = ? AND reading = ? ORDER BY rank LIMIT 1",
+            (info.lemma, info.reading)).fetchone()
+        return self.get(row[0]) if row else info
 
     def effective_rank(self, info: LexemeInfo) -> float:
         """Rank used for difficulty; unseen words are treated as rarer than anything listed."""
@@ -153,7 +176,16 @@ class Lexicon:
         ).fetchall()
         keys = [r[0] for r in rows if r[0] not in exclude]
         rng.shuffle(keys)
-        return [self.get(k) for k in keys[:n]]
+        out: list[LexemeInfo] = []
+        for k in keys:
+            info = self.get(k)
+            # Hiragana-only nouns are ambiguous out of context (たか: 高? 鷹?) — bad test items.
+            if info.pos0 == "名詞" and all("\u3041" <= c <= "\u309f" for c in info.lemma):
+                continue
+            out.append(info)
+            if len(out) >= n:
+                break
+        return out
 
     def pseudowords(self) -> list[tuple[str, int]]:
         return [(r[0], r[1]) for r in self._conn().execute("SELECT form, level_rank FROM pseudoword")]
@@ -162,7 +194,8 @@ class Lexicon:
         return [r[0] for r in self._conn().execute("SELECT key FROM lexeme ORDER BY rank LIMIT ?", (limit,))]
 
     def iter_ranked(self, max_rank: int | None = None):
-        q = "SELECT key, rank, is_proper, is_function, is_loan, n_kanji, pos0 FROM lexeme"
+        q = ("SELECT l.key, l.rank, l.is_proper, l.is_function, l.is_loan, l.n_kanji, l.pos0, j.level "
+             "FROM lexeme l LEFT JOIN jlpt_word j ON j.key = l.key")
         if max_rank:
-            q += f" WHERE rank <= {int(max_rank)}"
+            q += f" WHERE l.rank <= {int(max_rank)}"
         yield from self._conn().execute(q)

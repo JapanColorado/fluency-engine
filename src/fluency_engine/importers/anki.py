@@ -131,6 +131,14 @@ def clean_field(raw: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def reading_from_field(raw: str) -> str:
+    """Kana reading from a reading field; handles Anki furigana syntax 漢字[かんじ]."""
+    s = _SOUND_RE.sub("", raw)
+    s = _TAG_RE.sub("", html.unescape(s))
+    s = re.sub(r" ?[^ \[\]]+?\[([^\]]*)\]", r"\1", s)
+    return re.sub(r"\s+", "", s)
+
+
 def bold_spans(raw: str) -> list[str]:
     return [clean_field(m.group(2)) for m in _BOLD_RE.finditer(raw) if clean_field(m.group(2))]
 
@@ -139,7 +147,7 @@ def bold_spans(raw: str) -> list[str]:
 
 _WORD_NAMES = ["target word", "vocabulary-kanji", "expression", "word", "vocab", "vocabulary",
                "term", "headword", "key", "front", "単語", "語彙", "言葉"]
-_READING_NAMES = ["reading", "kana", "furigana", "読み", "よみ"]
+_READING_NAMES = ["reading", "kana", "読み", "よみ", "furigana"]  # in order of preference
 _SENTENCE_NAMES = ["sentence", "example", "例文", "文"]
 _NEVER_WORD = ["furigana", "reading", "meaning", "english", "audio", "sentence", "pitch",
                "definition", "glossary", "note", "image", "picture", "translation", "freq",
@@ -245,13 +253,16 @@ def detect_mapping(conn: sqlite3.Connection, nt: NoteType) -> Mapping:
         if not m.word and best[2] >= 0.5:
             m.word_from_bold = True
     # Reading field (optional, used to disambiguate homographs).
+    best_r = None
     for s in stats:
         low = s.name.lower()
-        if s.name in (m.word, m.sentence):
+        if s.name in (m.word, m.sentence) or "sentence" in low or s.jp_ratio < 0.6:
             continue
-        if any(x in low for x in _READING_NAMES) and "sentence" not in low and s.jp_ratio >= 0.6:
-            m.reading = s.name
-            break
+        for rank, cand in enumerate(_READING_NAMES):
+            if cand in low and (best_r is None or rank < best_r[0]):
+                best_r = (rank, s.name)
+    if best_r:
+        m.reading = best_r[1]
     m.reason = "; ".join(f"{s.name}: jp={s.jp_ratio:.2f} len={s.avg_len:.1f} punct={s.punct_ratio:.2f}"
                          for s in stats if s.jp_ratio > 0)
     return m
@@ -441,7 +452,7 @@ def _import(coll, path, model, tokenizer, migrate, overrides, dry_run, desired_r
             words = bold_spans(vals.get(m.sentence, ""))[:1]
         if not words:
             continue
-        reading = clean_field(vals.get(m.reading, "")) if m.reading else None
+        reading = reading_from_field(vals.get(m.reading, "")) if m.reading else None
         key = _resolve_key(tokenizer, words[0], reading)
         if not key:
             summary.unmatched_words.append(words[0])

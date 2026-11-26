@@ -32,7 +32,6 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
-    "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
 ]
 
@@ -50,3 +49,4 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/fluency_engine/cli.py" = ["B008"]  # typer.Option defaults are the Typer idiom
+"src/fluency_engine/api/app.py" = ["B008"]  # FastAPI Depends defaults are the FastAPI idiom

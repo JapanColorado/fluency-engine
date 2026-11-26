@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import random
+from collections import Counter
 from dataclasses import dataclass, field
 
 from ..db import iso
@@ -81,6 +82,19 @@ class Analysis:
     acceptable: bool
     ideal: bool
     notes: list[str] = field(default_factory=list)
+    contributors: list[dict] = field(default_factory=list)
+
+    def revision_words(self, limit: int = 12) -> list[dict]:
+        """Probably-unknown words first, then the biggest contributors to the coverage gap."""
+        out = list(self.problems[:limit])
+        keys = {w["key"] for w in out}
+        for c in self.contributors:
+            if len(out) >= limit:
+                break
+            if c["key"] not in keys:
+                out.append(c)
+                keys.add(c["key"])
+        return out
 
     @property
     def good_targets(self) -> int:
@@ -129,7 +143,15 @@ def analyze(app, draft: dict, pool: list[Candidate], remeet: list[Candidate], n_
         info = app.lexicon.get(key)
         count = sum(1 for tok in all_tokens if tok.key == key)
         if count == 0:
-            count = sum(1 for tok in all_tokens if tok.lemma == info.lemma)
+            # The text may realise the lemma under a different reading/POS key; adopt the key
+            # the learner actually sees so glosses, cards and evidence line up.
+            seen = Counter(tok.key for tok in all_tokens if tok.lemma == info.lemma and tok.countable)
+            if seen:
+                key, count = seen.most_common(1)[0]
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                info = app.lexicon.get(key)
         targets.append({
             "key": key, "lemma": info.lemma, "reading": info.reading, "count": count,
             "definition_ja": t.get("definition_ja", ""), "definition_en": t.get("definition_en", ""),
@@ -141,6 +163,20 @@ def analyze(app, draft: dict, pool: list[Candidate], remeet: list[Candidate], n_
     non_target = [t for t in all_tokens if t.countable and t.key not in target_keys]
     cov_nt = (sum(app.model.token_p(t) for t in non_target) / len(non_target)) if non_target else 1.0
     problems = [u for u in cov["unknown"] if not app.lexicon.get(u["key"]).is_proper]
+    # Words that cost the most expected coverage: (1 − p) × count, including "probably known"
+    # words. When coverage is short, the deficit is usually spread over many such words.
+    mass: dict[str, dict] = {}
+    for t in non_target:
+        if t.is_proper or t.is_oov:
+            continue
+        p = app.model.token_p(t)
+        if p >= 0.8:
+            continue
+        m = mass.setdefault(t.key, {"key": t.key, "surface": t.surface, "lemma": t.lemma, "p": round(p, 3),
+                                    "count": 0, "mass": 0.0})
+        m["count"] += 1
+        m["mass"] += 1 - p
+    contributors = sorted(mass.values(), key=lambda m: -m["mass"])
     tprobs: list[str] = []
     new_targets = [t for t in targets if not t["remeet"]]
     good_new = [t for t in new_targets if t["count"] >= 2]
@@ -160,7 +196,7 @@ def analyze(app, draft: dict, pool: list[Candidate], remeet: list[Candidate], n_
         "Only" in p for p in tprobs)
     ideal = acceptable and cov["coverage"] >= cfgl.coverage_target and len(problems) <= 2 and not tprobs
     return Analysis(draft, line_tokens, cov["coverage"], cov_nt, cov["tokens"], targets, problems, tprobs,
-                    acceptable, ideal)
+                    acceptable, ideal, contributors=contributors)
 
 
 def _token_payload(app, tok: Token, target_keys: set[str]) -> dict:
@@ -237,10 +273,11 @@ def generate_episode(app, *, genre: str | None = None, topic: str | None = None,
     progress(f"[stream]   draft: {analyses[-1].summary()}")
     while not analyses[-1].ideal and len(analyses) <= max_revisions:
         last = analyses[-1]
-        if not last.problems and not last.target_problems:
+        words = last.revision_words()
+        if not words and not last.target_problems:
             break
-        rp = revise_prompt(last.draft, problem_words=last.problems[:12], target_problems=last.target_problems,
-                           safe_rank=sr)
+        rp = revise_prompt(last.draft, problem_words=words, target_problems=last.target_problems,
+                           safe_rank=sr, n_targets=n_targets)
         draft = call(REVISE_SYSTEM, rp, EPISODE_SCHEMA, cfg.llm.generate_model, f"revise{len(analyses)}")
         analyses.append(analyze(app, draft, pool, remeet, n_targets))
         progress(f"[stream]   revision {len(analyses) - 1}: {analyses[-1].summary()}")
@@ -259,6 +296,17 @@ def generate_episode(app, *, genre: str | None = None, topic: str | None = None,
             fa = analyze(app, fixed, pool, remeet, n_targets)
             progress(f"[stream]   after editor fixes: {fa.summary()}")
             attempts.append({**fa.summary(), "after_critique": True})
+            if fa.coverage < cfg.learner.coverage_min and fa.revision_words():
+                # The editor often restores natural-but-rarer words; find natural alternatives or
+                # promote essential ones to targets, keeping the editor's fixes.
+                rp = revise_prompt(fa.draft, problem_words=fa.revision_words(), target_problems=fa.target_problems,
+                                   safe_rank=sr, n_targets=n_targets, keep_editor_fixes=True)
+                fixed2 = call(REVISE_SYSTEM, rp, EPISODE_SCHEMA, cfg.llm.generate_model, "post_fix_revise")
+                fb = analyze(app, fixed2, pool, remeet, n_targets)
+                progress(f"[stream]   post-fix revision: {fb.summary()}")
+                attempts.append({**fb.summary(), "after_critique": True, "post_fix": True})
+                if fb.score() > fa.score():
+                    fa = fb
             if fa.coverage >= best.coverage - 0.015 and fa.good_targets >= best.good_targets - 1:
                 best = fa
                 verification["fixes_applied"] = True

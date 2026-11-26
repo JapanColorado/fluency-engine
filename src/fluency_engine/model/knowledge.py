@@ -35,6 +35,11 @@ from ..lexicon.store import LexemeInfo, Lexicon
 from ..nlp.tokenizer import Token
 
 PRODUCTIVE_GAP = 1.2  # ln-rank units (~3.3x): productive frontier vs receptive
+# Curriculum prior: effective rank of JLPT-listed words (≈ cumulative list sizes:
+# N5 717, +N4 667, +N3 2140, +N2 1906, +N1 2698). Corpus frequency badly underrates
+# textbook vocabulary (来月 "next month" is corpus rank ~8,000 but an N5 word).
+JLPT_RANK = {5: 700, 4: 1400, 3: 3500, 2: 5500, 1: 8000}
+COMPOUND_FACTOR = 0.9  # P(know compound) ≥ 0.9 × Π P(know part) (帰り道 = 帰り + 道)
 LOANWORD_BONUS = 0.7  # katakana loanwords are easier to recognise for English speakers
 CONTEXT_BOOST = 0.3  # share of "not recalled on a card" items still understood in context
 EVIDENCE_CLAMP = 8.0
@@ -121,16 +126,26 @@ class KnowledgeModel:
 
     # ---- priors ---------------------------------------------------------------------
     def difficulty(self, info: LexemeInfo) -> float:
-        b = math.log(self.lex.effective_rank(info))
+        rank = self.lex.effective_rank(info)
+        if info.jlpt:
+            rank = min(rank, JLPT_RANK.get(info.jlpt, rank))
+        b = math.log(rank)
         if info.is_loan:
             b -= LOANWORD_BONUS
         return b
 
-    def prior(self, info: LexemeInfo, productive: bool = False, theta: float | None = None) -> float:
+    def prior(self, info: LexemeInfo, productive: bool = False, theta: float | None = None,
+              _depth: int = 0) -> float:
         th = self.ability.theta if theta is None else theta
-        if productive:
-            th -= PRODUCTIVE_GAP
-        return sigmoid(self.a * (th - self.difficulty(info)))
+        p = sigmoid(self.a * (th - PRODUCTIVE_GAP * productive - self.difficulty(info)))
+        if info.pos0 == "感動詞" and not productive:
+            p = max(p, 0.9)  # interjections (ははは, へえ) are transparent
+        if info.parts and _depth == 0:
+            comp = COMPOUND_FACTOR
+            for part in info.parts:
+                comp *= self.prior(self.lex.resolve_part(part), productive, theta, _depth=1)
+            p = max(p, comp)
+        return p
 
     # ---- posteriors -------------------------------------------------------------------
     def _card_recognition(self, key: str, direction: str, now: datetime) -> float | None:
@@ -256,13 +271,14 @@ class KnowledgeModel:
         now = utcnow()
         direct = {k for k, s in self.items.items() if s.rec_evidence or s.status != "auto"}
         direct |= {k for (k, d) in self.cards if d == "recognize"}
-        for key, rank, is_proper, is_function, is_loan, _n_kanji, _pos0 in self.lex.iter_ranked():
+        for key, rank, is_proper, is_function, is_loan, _n_kanji, _pos0, jlpt in self.lex.iter_ranked():
             if is_proper or is_function:
                 continue
             if key in direct and theta is None:
                 total += self.p_known(key, now=now)
                 continue
-            b = math.log(rank) - (LOANWORD_BONUS if is_loan else 0.0)
+            r = min(rank, JLPT_RANK[jlpt]) if jlpt else rank
+            b = math.log(r) - (LOANWORD_BONUS if is_loan else 0.0)
             total += sigmoid(self.a * (th - b))
         return total
 

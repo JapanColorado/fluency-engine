@@ -114,6 +114,27 @@ class Tokenizer:
             self._local.tok = t
         return t
 
+    def _tok_a(self):
+        t = getattr(self._local, "tok_a", None)
+        if t is None:
+            t = self._dict.tokenizer(mode=SplitMode.A)
+            self._local.tok_a = t
+        return t
+
+    def parts(self, word: str) -> list[str]:
+        """Keys of the shortest units (split mode A) of a word, or [] if it is atomic.
+
+        帰り道 → [帰り, 道]; 何枚 → [何, 枚]. Used for compound transparency.
+        """
+        out = []
+        for m in self._tok_a().tokenize(word):
+            if not has_japanese(m.surface()) or m.part_of_speech()[0] in _SKIP_POS0:
+                continue
+            nm = m.normalized_form_morpheme()
+            reading = nm.reading_form() if nm is not None and not m.is_oov() else m.reading_form()
+            out.append(make_key(m.normalized_form(), kata_to_hira(reading), m.part_of_speech()[0]))
+        return out if len(out) > 1 else []
+
     def _chunks(self, text: str) -> list[tuple[int, str]]:
         if len(text) <= _MAX_CHUNK:
             return [(0, text)]
